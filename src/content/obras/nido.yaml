@@ -1,0 +1,14 @@
+titulo: "Nido"
+titulo_en: "Nest"
+orden: 13
+disciplina: "escultura"
+anio: 2026
+tecnica: "Cerámica"
+tecnica_en: "Ceramic"
+medidas: "60 × 28 × 25 cm"
+estado: "disponible"
+descripcion: "Texto de prueba. Aquí va la historia de la obra en dos o tres frases."
+descripcion_en: "Placeholder text. The story of the work goes here, in two or three sentences."
+imagen: "../../assets/obras/nido.jpg"
+alt: "Escultura vertical de prueba"
+alt_en: "Placeholder upright sculpture"

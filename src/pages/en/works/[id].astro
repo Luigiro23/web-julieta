@@ -1,0 +1,14 @@
+---
+import Obra from '../../../components/Obra.astro';
+import { obrasOrdenadas } from '../../../datos';
+
+export async function getStaticPaths() {
+  const obras = await obrasOrdenadas();
+  return obras.map((obra, i) => ({
+    params: { id: obra.id },
+    props: { obra, previa: obras.at(i - 1)!, proxima: obras[(i + 1) % obras.length] },
+  }));
+}
+const { obra, previa, proxima } = Astro.props;
+---
+<Obra lang="en" obra={obra} previa={previa} proxima={proxima} />

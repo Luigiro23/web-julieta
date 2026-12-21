@@ -1,0 +1,14 @@
+titulo: "A cuatro manos"
+titulo_en: "Four Hands"
+orden: 5
+disciplina: "colaboracion"
+anio: 2026
+tecnica: "Técnica mixta"
+tecnica_en: "Mixed media"
+medidas: "100 × 140 cm"
+estado: "disponible"
+descripcion: "Texto de prueba. Aquí va la historia de la obra en dos o tres frases."
+descripcion_en: "Placeholder text. The story of the work goes here, in two or three sentences."
+imagen: "../../assets/obras/a-cuatro-manos.jpg"
+alt: "Collage de prueba"
+alt_en: "Placeholder collage"

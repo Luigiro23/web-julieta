@@ -1,0 +1,14 @@
+titulo: "Raíz"
+titulo_en: "Root"
+orden: 8
+disciplina: "escultura"
+anio: 2023
+tecnica: "Cerámica"
+tecnica_en: "Ceramic"
+medidas: "60 × 28 × 25 cm"
+estado: "disponible"
+descripcion: "Texto de prueba. Aquí va la historia de la obra en dos o tres frases."
+descripcion_en: "Placeholder text. The story of the work goes here, in two or three sentences."
+imagen: "../../assets/obras/raiz.jpg"
+alt: "Escultura vertical de prueba"
+alt_en: "Placeholder upright sculpture"

@@ -1,0 +1,14 @@
+titulo: "Marea"
+titulo_en: "Tide"
+orden: 1
+disciplina: "oleo"
+anio: 2026
+tecnica: "Óleo sobre lienzo"
+tecnica_en: "Oil on canvas"
+medidas: "120 × 90 cm"
+estado: "disponible"
+descripcion: "Texto de prueba. Aquí va la historia de la obra en dos o tres frases."
+descripcion_en: "Placeholder text. The story of the work goes here, in two or three sentences."
+imagen: "../../assets/obras/marea.jpg"
+alt: "Pintura abstracta de prueba"
+alt_en: "Placeholder abstract painting"

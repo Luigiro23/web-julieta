@@ -1,0 +1,14 @@
+titulo: "Ecos"
+titulo_en: "Echoes"
+orden: 2
+disciplina: "ilustracion"
+anio: 2025
+tecnica: "Tinta sobre papel"
+tecnica_en: "Ink on paper"
+medidas: "50 × 35 cm"
+estado: "disponible"
+descripcion: "Texto de prueba. Aquí va la historia de la obra en dos o tres frases."
+descripcion_en: "Placeholder text. The story of the work goes here, in two or three sentences."
+imagen: "../../assets/obras/ecos.jpg"
+alt: "Ilustración de líneas de prueba"
+alt_en: "Placeholder line illustration"

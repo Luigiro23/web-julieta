@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, getEntries } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { en, rutas, textos, type Idioma } from '../i18n';
+
+const { lang } = Astro.props as { lang: Idioma };
+const t = textos[lang];
+const proyectos = await Promise.all(
+  (await getCollection('proyectos')).sort((a, b) => a.data.orden - b.data.orden)
+    .map(async (p) => ({ ...p.data, piezas: await getEntries(p.data.obras) })),
+);
+---
+<Base lang={lang} titulo={t.proyectos} camino={rutas.proyectos}>
+  <div class="pagina">
+    <h1>{t.proyectos}</h1>
+    {proyectos.map((p) => (
+      <section>
+        <div class="texto">
+          <h2>{en(lang, p.titulo, p.titulo_en)}</h2>
+          <p>{p.anio}</p>
+          <p>{en(lang, p.texto, p.texto_en)}</p>
+          {p.con.length > 0 && <p>{t.con} {new Intl.ListFormat(lang).format(p.con)}</p>}
+        </div>
+        <ul>
+          {p.piezas.map(({ id, data }) => (
+            <li style={'--r:' + data.imagen.width / data.imagen.height}>
+              <a href={rutas.obras[lang] + id + '/'} data-obra>
+                <Image src={data.imagen} alt={en(lang, data.titulo, data.titulo_en)} widths={[400, 800, 1200]} sizes="(max-width: 800px) 92vw, 35vw" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  section { display: grid; grid-template-columns: minmax(14rem, 1fr) 2.6fr; gap: 2rem clamp(2rem, 5vw, 5rem); margin-top: clamp(4rem, 9vw, 8rem); }
+  .texto { display: grid; gap: 0.9rem; align-content: start; }
+  ul { display: flex; gap: 1.5rem; }
+  li { flex: var(--r) 1 0; }
+  img { width: 100%; }
+  @media (max-width: 800px) { section { grid-template-columns: 1fr; } }
+</style>

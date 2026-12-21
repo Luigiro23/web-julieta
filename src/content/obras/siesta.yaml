@@ -1,0 +1,14 @@
+titulo: "Siesta"
+titulo_en: "Siesta"
+orden: 6
+disciplina: "oleo"
+anio: 2025
+tecnica: "Óleo sobre lienzo"
+tecnica_en: "Oil on canvas"
+medidas: "120 × 90 cm"
+estado: "disponible"
+descripcion: "Texto de prueba. Aquí va la historia de la obra en dos o tres frases."
+descripcion_en: "Placeholder text. The story of the work goes here, in two or three sentences."
+imagen: "../../assets/obras/siesta.jpg"
+alt: "Pintura abstracta de prueba"
+alt_en: "Placeholder abstract painting"

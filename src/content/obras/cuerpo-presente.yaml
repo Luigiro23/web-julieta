@@ -1,0 +1,13 @@
+titulo: "Cuerpo presente"
+titulo_en: "Present Body"
+orden: 4
+disciplina: "performance"
+anio: 2023
+tecnica: "Registro fotográfico"
+tecnica_en: "Photographic record"
+estado: "no-disponible"
+descripcion: "Texto de prueba. Aquí va la historia de la obra en dos o tres frases."
+descripcion_en: "Placeholder text. The story of the work goes here, in two or three sentences."
+imagen: "../../assets/obras/cuerpo-presente.jpg"
+alt: "Registro de performance de prueba"
+alt_en: "Placeholder performance record"

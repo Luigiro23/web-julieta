@@ -1,0 +1,80 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { enlaceWhatsApp } from '../config';
+import { disciplinas, en, estados, mensajeObra, rutas, textos, type Idioma } from '../i18n';
+
+interface Props { lang: Idioma; obra: CollectionEntry<'obras'>; previa: CollectionEntry<'obras'>; proxima: CollectionEntry<'obras'> }
+const { lang, obra, previa, proxima } = Astro.props;
+const t = textos[lang];
+const d = obra.data;
+const titulo = en(lang, d.titulo, d.titulo_en);
+const camino = { es: rutas.obras.es + obra.id + '/', en: rutas.obras.en + obra.id + '/' };
+const url = new URL(camino[lang], Astro.site).href;
+const alt = en(lang, d.alt, d.alt_en);
+const grande = await getImage({ src: d.imagen, width: Math.min(d.imagen.width, 2400) });
+const texto = d.descripcion && en(lang, d.descripcion, d.descripcion_en);
+const filas = [
+  [t.disciplina, disciplinas[d.disciplina][lang]],
+  [t.tecnica, en(lang, d.tecnica, d.tecnica_en)],
+  [t.medidas, d.medidas],
+  [t.anio, d.anio],
+].filter(([, v]) => v);
+---
+<Base lang={lang} titulo={titulo} descripcion={texto} camino={camino}>
+  <article class="pagina">
+    <button type="button" class="marco" data-ampliar aria-label={t.ampliar + ': ' + titulo}>
+      <Image src={d.imagen} alt={alt} widths={[600, 1000, 1500]} sizes="(max-width: 900px) 92vw, 60vw" loading="eager" fetchpriority="high" />
+    </button>
+    <div class="ficha">
+      <h1>{titulo}</h1>
+      <p><span class="estado" data-estado={d.estado}>{estados[d.estado][lang]}</span></p>
+      {texto && <p>{texto}</p>}
+      <dl>{filas.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      {d.estado === 'disponible' && (
+        <div>
+          <a class="boton" href={enlaceWhatsApp(mensajeObra(lang, titulo, url))} target="_blank" rel="noopener">{t.meInteresa}</a>
+          <p class="nota">{t.avisoWhats}</p>
+        </div>
+      )}
+      <nav aria-label={t.obras}>
+        <a href={rutas.obras[lang] + previa.id + '/'} rel="prev">{t.anterior}</a>
+        <a href={rutas.obras[lang] + proxima.id + '/'} rel="next">{t.siguiente}</a>
+      </nav>
+    </div>
+  </article>
+  <dialog aria-label={titulo}>
+    <button type="button" class="cerrar" data-cerrar>{t.cerrar}</button>
+    <div class="lienzo"><img src={grande.src} width={grande.attributes.width} height={grande.attributes.height} alt={alt} loading="lazy" /></div>
+  </dialog>
+</Base>
+
+<script>
+  const dialogo = document.querySelector('dialog')!;
+  document.querySelector('[data-ampliar]')!.addEventListener('click', () => {
+    dialogo.showModal();
+    const l = dialogo.querySelector('.lienzo')!;
+    l.scrollTo((l.scrollWidth - l.clientWidth) / 2, (l.scrollHeight - l.clientHeight) / 2);
+  });
+  dialogo.querySelector('[data-cerrar]')!.addEventListener('click', () => dialogo.close());
+</script>
+
+<style>
+  article { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(17rem, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; padding-top: 1rem; }
+  .marco { justify-self: center; cursor: zoom-in; }
+  .marco img { width: auto; max-height: calc(100svh - var(--alto-cabecera) - 4rem); view-transition-name: obra; }
+  .ficha { display: grid; gap: 1.5rem; max-width: 34rem; }
+  h1 { font-size: clamp(2.2rem, 4.5vw, 3.75rem); }
+  dl { border-top: 1px solid var(--linea); }
+  dl div { display: grid; grid-template-columns: 7rem 1fr; padding: 0.55rem 0; border-bottom: 1px solid var(--linea); }
+  dt, .nota { color: var(--gris); }
+  .nota { margin-top: 0.6rem; }
+  nav { display: flex; gap: 1.5rem; }
+  nav a { padding: 0.5rem 0; }
+  dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: #fff; }
+  .lienzo { width: 100%; height: 100%; overflow: auto; display: grid; place-items: safe center; }
+  .lienzo img { max-width: none; }
+  .cerrar { position: fixed; right: var(--margen); top: 1rem; z-index: 1; background: #fff; padding: 0.6rem 1rem; }
+  @media (max-width: 900px) { article { grid-template-columns: 1fr; } .marco img { max-height: 75svh; } }
+</style>

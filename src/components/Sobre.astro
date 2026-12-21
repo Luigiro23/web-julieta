@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import { enlaceWhatsApp, sitio } from '../config';
+import { rutas, textos, type Idioma } from '../i18n';
+
+const { lang } = Astro.props as { lang: Idioma };
+const t = textos[lang];
+// Textos de prueba: aquí va la biografía y el CV reales.
+const cv = {
+  es: {
+    bio: 'Texto de prueba. Julieta Gordillo trabaja entre el óleo, la ilustración, la escultura y el performance, muchas veces junto a otros artistas.',
+    formacion: [['Año', 'Estudios de prueba, institución']],
+    exposiciones: [['Año', 'Exposición de prueba, lugar'], ['Año', 'Exposición de prueba, lugar']],
+  },
+  en: {
+    bio: 'Placeholder text. Julieta Gordillo works across oil, illustration, sculpture and performance, often together with other artists.',
+    formacion: [['Year', 'Placeholder studies, institution']],
+    exposiciones: [['Year', 'Placeholder exhibition, venue'], ['Year', 'Placeholder exhibition, venue']],
+  },
+}[lang];
+---
+<Base lang={lang} titulo={t.sobre} camino={rutas.sobre}>
+  <div class="pagina">
+    <h1>{t.sobre}</h1>
+    <p class="bio">{cv.bio}</p>
+    <div class="columnas">
+      {(['formacion', 'exposiciones'] as const).map((k) => (
+        <section>
+          <h2>{t[k]}</h2>
+          <ul>{cv[k].map(([a, x]) => <li><span>{a}</span><span>{x}</span></li>)}</ul>
+        </section>
+      ))}
+      <section>
+        <h2>{t.contacto}</h2>
+        <p><a class="boton" href={enlaceWhatsApp(t.mensajeGeneral)} target="_blank" rel="noopener">{t.escribir}</a></p>
+        {sitio.correo && <p><a href={'mailto:' + sitio.correo}>{sitio.correo}</a></p>}
+        {sitio.instagram && <p><a href={'https://instagram.com/' + sitio.instagram}>Instagram</a></p>}
+      </section>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .bio { font-size: clamp(1.3rem, 2.4vw, 1.9rem); line-height: 1.35; max-width: 34em; margin: 2rem 0 clamp(3rem, 7vw, 6rem); }
+  .columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 3rem; }
+  section { display: grid; gap: 1.2rem; align-content: start; }
+  li { display: grid; grid-template-columns: 4rem 1fr; padding: 0.55rem 0; border-top: 1px solid var(--linea); }
+  li span:first-child { color: var(--gris); }
+</style>

@@ -1,0 +1,8 @@
+titulo: "Materia"
+titulo_en: "Matter"
+orden: 3
+anio: 2024
+con: []
+texto: "Texto de prueba. Aquí va de qué trata el proyecto, cómo empezó y qué se mostró."
+texto_en: "Placeholder text. What the project is about, how it began and what was shown."
+obras: ["vertebra","raiz","nido"]

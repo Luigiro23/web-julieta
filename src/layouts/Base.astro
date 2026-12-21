@@ -1,0 +1,59 @@
+---
+import '@fontsource-variable/familjen-grotesk';
+import '../estilos.css';
+import { sitio } from '../config';
+import { rutas, textos, type Idioma } from '../i18n';
+
+interface Props {
+  lang: Idioma;
+  titulo?: string;
+  descripcion?: string;
+  /** Ruta de esta misma página en cada idioma. */
+  camino: Record<Idioma, string>;
+  clase?: string;
+}
+const { lang, titulo, descripcion, camino, clase } = Astro.props;
+const t = textos[lang];
+const otro: Idioma = lang === 'es' ? 'en' : 'es';
+const secciones = ['obras', 'proyectos', 'sobre'] as const;
+const abs = (r: string) => new URL(r, Astro.site).href;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{titulo ? titulo + ' | ' + sitio.nombre : sitio.nombre}</title>
+    <meta name="description" content={descripcion ?? t.descripcion} />
+    {sitio.borrador && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={abs(camino[lang])} />
+    <link rel="alternate" hreflang="es" href={abs(camino.es)} />
+    <link rel="alternate" hreflang="en" href={abs(camino.en)} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body class={clase}>
+    <a class="saltar" href="#contenido">{t.saltar}</a>
+    <header class="cabecera">
+      <a class="marca" href={rutas.inicio[lang]}>{sitio.nombre}</a>
+      <nav aria-label={t.menu}>
+        {secciones.map((s) => (
+          <a href={rutas[s][lang]} aria-current={camino[lang].startsWith(rutas[s][lang]) ? 'true' : undefined}>{t[s]}</a>
+        ))}
+        <a href={camino[otro]} lang={otro} hreflang={otro} aria-label={otro === 'en' ? 'English' : 'Español'}>{otro === 'en' ? 'EN' : 'ES'}</a>
+      </nav>
+    </header>
+    <main id="contenido"><slot /></main>
+    <script>
+      // La obra que se toca viaja hasta su ficha (View Transitions entre páginas).
+      const limpiar = () =>
+        document.querySelectorAll<HTMLElement>('a[data-obra] img').forEach((i) => (i.style.viewTransitionName = ''));
+      document.addEventListener('click', (e) => {
+        const a = (e.target as Element).closest<HTMLElement>('a[data-obra]');
+        if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        limpiar();
+        a.querySelector('img')?.style.setProperty('view-transition-name', 'obra');
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+titulo: "Mural común"
+titulo_en: "Common Mural"
+orden: 12
+disciplina: "colaboracion"
+anio: 2023
+tecnica: "Técnica mixta"
+tecnica_en: "Mixed media"
+medidas: "100 × 140 cm"
+estado: "no-disponible"
+descripcion: "Texto de prueba. Aquí va la historia de la obra en dos o tres frases."
+descripcion_en: "Placeholder text. The story of the work goes here, in two or three sentences."
+imagen: "../../assets/obras/mural-comun.jpg"
+alt: "Collage de prueba"
+alt_en: "Placeholder collage"

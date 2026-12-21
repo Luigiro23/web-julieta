@@ -1,0 +1,108 @@
+export type Idioma = 'es' | 'en';
+
+export const rutas = {
+  inicio: { es: '/', en: '/en/' },
+  obras: { es: '/obras/', en: '/en/works/' },
+  proyectos: { es: '/proyectos/', en: '/en/projects/' },
+  sobre: { es: '/sobre-mi/', en: '/en/about/' },
+};
+
+export const disciplinas = {
+  oleo: { es: 'Óleo', en: 'Oil' },
+  ilustracion: { es: 'Ilustración', en: 'Illustration' },
+  escultura: { es: 'Escultura', en: 'Sculpture' },
+  performance: { es: 'Performance', en: 'Performance' },
+  colaboracion: { es: 'Colaboración', en: 'Collaboration' },
+};
+
+export const estados = {
+  disponible: { es: 'Disponible', en: 'Available' },
+  vendida: { es: 'Vendida', en: 'Sold' },
+  'no-disponible': { es: 'No está a la venta', en: 'Not for sale' },
+};
+
+export const textos = {
+  es: {
+    descripcion: 'Obra y proyectos de la artista Julieta Gordillo.',
+    saltar: 'Saltar al contenido',
+    menu: 'Principal',
+    obras: 'Obras',
+    proyectos: 'Proyectos',
+    sobre: 'Sobre mí',
+    orbita: 'Órbita',
+    vinilos: 'Vinilos',
+    disco: 'Disco',
+    vista: 'Forma de ver las obras',
+    pausar: 'Pausar',
+    reanudar: 'Reanudar',
+    ver: 'Ver obra',
+    anterior: 'Anterior',
+    siguiente: 'Siguiente',
+    todas: 'Todas',
+    filtrar: 'Filtrar por disciplina',
+    tecnica: 'Técnica',
+    medidas: 'Medidas',
+    anio: 'Año',
+    disciplina: 'Disciplina',
+    estado: 'Estado',
+    meInteresa: 'Me interesa esta obra',
+    avisoWhats: 'Se abre WhatsApp con el mensaje ya escrito.',
+    ampliar: 'Ampliar imagen',
+    cerrar: 'Cerrar',
+    con: 'Con',
+    contacto: 'Contacto',
+    escribir: 'Escribir por WhatsApp',
+    mensajeGeneral: 'Hola, Julieta. Vi tu sitio y me gustaría platicar contigo.',
+    formacion: 'Formación',
+    exposiciones: 'Exposiciones',
+    noEncontrada: 'Esta página no existe',
+    volver: 'Volver al inicio',
+  },
+  en: {
+    descripcion: 'Works and projects by the artist Julieta Gordillo.',
+    saltar: 'Skip to content',
+    menu: 'Main',
+    obras: 'Works',
+    proyectos: 'Projects',
+    sobre: 'About',
+    orbita: 'Orbit',
+    vinilos: 'Records',
+    disco: 'Turntable',
+    vista: 'How to browse the works',
+    pausar: 'Pause',
+    reanudar: 'Resume',
+    ver: 'View work',
+    anterior: 'Previous',
+    siguiente: 'Next',
+    todas: 'All',
+    filtrar: 'Filter by discipline',
+    tecnica: 'Medium',
+    medidas: 'Dimensions',
+    anio: 'Year',
+    disciplina: 'Discipline',
+    estado: 'Status',
+    meInteresa: 'I am interested in this work',
+    avisoWhats: 'Opens WhatsApp with the message already written.',
+    ampliar: 'Enlarge image',
+    cerrar: 'Close',
+    con: 'With',
+    contacto: 'Contact',
+    escribir: 'Message on WhatsApp',
+    mensajeGeneral: 'Hi Julieta. I saw your website and would love to talk.',
+    formacion: 'Education',
+    exposiciones: 'Exhibitions',
+    noEncontrada: 'This page does not exist',
+    volver: 'Back to home',
+  },
+};
+
+/** Devuelve la versión en inglés si existe; si no, la original en español. */
+export function en(lang: Idioma, es: string, ingles?: string) {
+  return lang === 'en' && ingles ? ingles : es;
+}
+
+export function mensajeObra(lang: Idioma, titulo: string, url: string) {
+  return lang === 'en'
+    ? 'Hi Julieta. I am interested in "' + titulo + '". Is it still available? ' + url
+    : 'Hola, Julieta. Me interesa tu obra «' + titulo + '». ¿Sigue disponible? ' + url;
+}

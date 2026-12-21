@@ -1,0 +1,69 @@
+:root {
+  --blanco: #fff;
+  --negro: #000;
+  --gris: #666;
+  --linea: #ddd;
+  --punto: #d7141a; /* el punto rojo con que las galerías marcan una obra vendida */
+  --margen: clamp(1.1rem, 3vw, 2.5rem);
+  --alto-cabecera: 4.5rem;
+}
+
+@view-transition { navigation: auto; }
+::view-transition-group(obra) { animation-duration: 0.65s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.35s; }
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--blanco);
+  color: var(--negro);
+  font: 400 1.0625rem/1.5 'Familjen Grotesk Variable', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+h1, h2, p, ul, dl, dd, figure { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1, h2 { font-weight: 500; letter-spacing: -0.03em; line-height: 1.02; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 6vw, 4.75rem); }
+h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--negro); outline-offset: 4px; }
+[hidden] { display: none !important; }
+
+.saltar { position: absolute; left: var(--margen); top: -5rem; z-index: 20; background: #fff; padding: 0.5rem; }
+.saltar:focus { top: 0.5rem; }
+
+.cabecera {
+  position: relative; z-index: 10;
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  min-height: var(--alto-cabecera); padding: 0 var(--margen);
+}
+.cabecera a { text-decoration: none; padding: 0.65rem 0; }
+.cabecera nav { display: flex; gap: clamp(0.9rem, 2.4vw, 2rem); }
+.cabecera nav a:hover, .cabecera nav a[aria-current] { text-decoration: underline; }
+.marca { font-weight: 600; letter-spacing: -0.01em; }
+@media (max-width: 34rem) {
+  .cabecera { flex-wrap: wrap; column-gap: 1rem; row-gap: 0; padding-block: 0.4rem; }
+  .cabecera a { padding: 0.55rem 0; }
+}
+
+.pagina { padding: clamp(2rem, 6vw, 5rem) var(--margen) 6rem; }
+
+.boton {
+  display: inline-block; padding: 0.85rem 1.4rem;
+  background: var(--negro); color: var(--blanco); border: 1px solid var(--negro); text-decoration: none;
+}
+.boton:hover { background: var(--blanco); color: var(--negro); }
+
+.opciones { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; }
+.opciones button { padding: 0.6rem 0; color: var(--gris); }
+.opciones button:hover { color: var(--negro); }
+.opciones button[aria-pressed='true'] { color: var(--negro); text-decoration: underline; text-underline-offset: 0.3em; }
+
+.estado { display: inline-flex; align-items: center; gap: 0.45em; }
+.estado[data-estado='vendida']::before { content: ''; width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--punto); }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
