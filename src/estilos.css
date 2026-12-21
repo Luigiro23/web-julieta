@@ -42,6 +42,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .cabecera a { text-decoration: none; padding: 0.65rem 0; }
 .cabecera nav { display: flex; gap: clamp(0.9rem, 2.4vw, 2rem); }
 .cabecera nav a:hover, .cabecera nav a[aria-current] { text-decoration: underline; }
+.cabecera .red { display: flex; align-items: center; }
 .marca { font-weight: 600; letter-spacing: -0.01em; }
 @media (max-width: 34rem) {
   .cabecera { flex-wrap: wrap; column-gap: 1rem; row-gap: 0; padding-block: 0.4rem; }

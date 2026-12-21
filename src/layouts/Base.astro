@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/familjen-grotesk';
 import '../estilos.css';
+import IconoInstagram from '../components/IconoInstagram.astro';
 import { sitio } from '../config';
 import { rutas, textos, type Idioma } from '../i18n';
 
@@ -41,6 +42,9 @@ const abs = (r: string) => new URL(r, Astro.site).href;
           <a href={rutas[s][lang]} aria-current={camino[lang].startsWith(rutas[s][lang]) ? 'true' : undefined}>{t[s]}</a>
         ))}
         <a href={camino[otro]} lang={otro} hreflang={otro} aria-label={otro === 'en' ? 'English' : 'Español'}>{otro === 'en' ? 'EN' : 'ES'}</a>
+        {sitio.instagram && (
+          <a class="red" href={'https://instagram.com/' + sitio.instagram} target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><IconoInstagram /></a>
+        )}
       </nav>
     </header>
     <main id="contenido"><slot /></main>
