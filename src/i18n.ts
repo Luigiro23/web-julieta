@@ -1,10 +1,13 @@
 export type Idioma = 'es' | 'en';
 
+// Carpeta en la que se publica el sitio (`base` en astro.config.mjs), sin la diagonal final.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 export const rutas = {
-  inicio: { es: '/', en: '/en/' },
-  obras: { es: '/obras/', en: '/en/works/' },
-  proyectos: { es: '/proyectos/', en: '/en/projects/' },
-  sobre: { es: '/sobre-mi/', en: '/en/about/' },
+  inicio: { es: base + '/', en: base + '/en/' },
+  obras: { es: base + '/obras/', en: base + '/en/works/' },
+  proyectos: { es: base + '/proyectos/', en: base + '/en/projects/' },
+  sobre: { es: base + '/sobre-mi/', en: base + '/en/about/' },
 };
 
 export const disciplinas = {

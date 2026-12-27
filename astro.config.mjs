@@ -1,7 +1,8 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  // Cambiar por el dominio definitivo cuando lo compren.
-  site: 'https://example.com',
+  // Publicado en GitHub Pages. Al tener dominio propio, cambiar `site` y quitar `base`.
+  site: 'https://luigiro23.github.io',
+  base: '/web-julieta/',
   trailingSlash: 'always',
 });

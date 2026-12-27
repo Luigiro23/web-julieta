@@ -43,7 +43,7 @@ El formato de las fichas de obras y proyectos y la lista de pendientes antes de 
 
 ### Configuración
 - `src/config.ts`: nombre, contacto y `borrador` (mientras sea `true`, las páginas llevan `noindex`). Lo que se ponga aquí será público.
-- `astro.config.mjs`: `site` sigue en `https://example.com` hasta tener dominio.
+- `astro.config.mjs`: se publica en GitHub Pages bajo `/web-julieta/` (`site` y `base`), con `.github/workflows/publicar.yml` en cada push a `main`. Los enlaces internos salen de `rutas` o llevan `import.meta.env.BASE_URL`.
 
 ## Convenciones
 
