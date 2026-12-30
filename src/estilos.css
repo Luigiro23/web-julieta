@@ -10,6 +10,7 @@
 
 @view-transition { navigation: auto; }
 ::view-transition-group(obra) { animation-duration: 0.65s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+::view-transition-old(obra), ::view-transition-new(obra) { height: 100%; object-fit: cover; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.35s; }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -35,10 +36,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .saltar:focus { top: 0.5rem; }
 
 .cabecera {
-  position: relative; z-index: 10;
+  position: sticky; top: 0; z-index: 10; background: var(--blanco);
   display: flex; justify-content: space-between; align-items: center; gap: 1rem;
   min-height: var(--alto-cabecera); padding: 0 var(--margen);
 }
+/* La portada ocupa toda la ventana por debajo de la cabecera: sin fondo. */
+.inicio .cabecera { background: transparent; }
+/* Que la cabecera fija no tape lo que se enfoca o a lo que se salta. */
+html { scroll-padding-top: var(--alto-cabecera); }
 .cabecera a { text-decoration: none; padding: 0.65rem 0; }
 .cabecera nav { display: flex; gap: clamp(0.9rem, 2.4vw, 2rem); }
 .cabecera nav a:hover, .cabecera nav a[aria-current] { text-decoration: underline; }

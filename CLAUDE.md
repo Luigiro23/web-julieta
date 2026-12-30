@@ -29,16 +29,17 @@ El formato de las fichas de obras y proyectos y la lista de pendientes antes de 
 - Las URL llevan diagonal final (`trailingSlash: 'always'`).
 - `src/layouts/Base.astro` pone cabecera, meta, `canonical`/`hreflang` y recibe `camino` con la ruta de la página en cada idioma.
 
-### Portada (`Inicio.astro` + `escena.ts`)
-- Dos vistas de las mismas obras: `orbita` y `vinilos`. Cada una es una función que devuelve una `Pose`; `pintar()` las mezcla según `pesos()` para que la transición sea continua.
-- El HTML es una lista normal de obras. Los estilos de la escena van bajo `:global(.js)`, así que sin JavaScript la lista sigue funcionando.
-- `escena.ts` depende de los atributos `data-*` que pone `Inicio.astro`: cambia ambos juntos.
-- La vista, la posición y si ya se vio la entrada se guardan en `sessionStorage`.
+### Portada (`Inicio.astro` + `carrusel.ts`)
+- Un carrusel en bucle: tira de obras, filtro por disciplina y el título grande de la obra del centro.
+- El HTML es una lista normal de obras. Los estilos del carrusel van bajo `:global(.js)`, así que sin JavaScript la lista sigue funcionando.
+- `carrusel.ts` depende de los atributos `data-*` que pone `Inicio.astro`: cambia ambos juntos.
+- Cuando hay pocas obras, el script las clona para llenar la tira.
+- El filtro y la obra del centro se guardan en `sessionStorage`.
 - Se respeta `prefers-reduced-motion`; los cambios de animación deben conservarlo.
 
 ### Otras interacciones
 - La imagen que se toca "viaja" a su ficha con View Transitions (`a[data-obra]` y el script de `Base.astro`).
-- El filtro por disciplina de `Obras.astro` es del lado del cliente.
+- El filtro por disciplina de `Obras.astro` es del lado del cliente. La cuadrícula recorta las obras a cuadrado; la ficha las muestra enteras.
 - "Me interesa esta obra" solo aparece si `estado` es `disponible` y abre WhatsApp (`enlaceWhatsApp` en `src/config.ts`).
 
 ### Configuración

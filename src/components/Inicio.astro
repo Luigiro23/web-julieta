@@ -3,98 +3,97 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { sitio } from '../config';
 import { obrasOrdenadas } from '../datos';
-import { en, estados, rutas, textos, type Idioma } from '../i18n';
+import { disciplinas, en, estados, rutas, textos, type Idioma } from '../i18n';
 
 const { lang } = Astro.props as { lang: Idioma };
 const t = textos[lang];
 const obras = await obrasOrdenadas();
+const usadas = (Object.keys(disciplinas) as (keyof typeof disciplinas)[]).filter((d) => obras.some((o) => o.data.disciplina === d));
 const pie = (d: (typeof obras)[number]['data']) => en(lang, d.tecnica, d.tecnica_en) + ', ' + d.anio;
 const primera = obras[0].data;
 ---
 <Base lang={lang} camino={rutas.inicio} clase="inicio">
-  <section class="escena" data-escena aria-label={t.obras}>
-    <div class="espacio">
-      <h1>{sitio.nombre}</h1>
-      <ul>
-        {obras.map(({ id, data }, i) => (
-          <li data-r={data.imagen.width / data.imagen.height}>
-            <a
-              href={rutas.obras[lang] + id + '/'}
-              data-obra
-              draggable="false"
-              data-titulo={en(lang, data.titulo, data.titulo_en)}
-              data-pie={pie(data)}
-              data-estado={data.estado}
-              data-estado-texto={estados[data.estado][lang]}
-              aria-label={en(lang, data.titulo, data.titulo_en) + ', ' + pie(data)}
-            >
-              <Image src={data.imagen} alt="" widths={[360, 640, 960]} sizes="(max-width: 700px) 60vw, 30vw" loading={i < 6 ? 'eager' : 'lazy'} draggable="false" />
-            </a>
-          </li>
-        ))}
-      </ul>
+  <section class="carrusel" data-carrusel aria-label={t.obras}>
+    <h1>{sitio.nombre}</h1>
+
+    <div class="opciones filtros" role="group" aria-label={t.filtrar}>
+      <button type="button" data-filtro="" aria-pressed="true">{t.todas}</button>
+      {usadas.map((d) => <button type="button" data-filtro={d} aria-pressed="false">{disciplinas[d][lang]}</button>)}
     </div>
 
+    <ul>
+      {obras.map(({ id, data }, i) => (
+        <li data-disciplina={data.disciplina}>
+          <a
+            href={rutas.obras[lang] + id + '/'}
+            data-obra
+            draggable="false"
+            data-id={id}
+            data-disciplina-texto={disciplinas[data.disciplina][lang]}
+            data-titulo={en(lang, data.titulo, data.titulo_en)}
+            data-pie={pie(data)}
+            data-estado={data.estado}
+            data-estado-texto={estados[data.estado][lang]}
+            aria-label={en(lang, data.titulo, data.titulo_en) + ', ' + pie(data)}
+          >
+            <Image src={data.imagen} alt="" widths={[240, 400, 640]} sizes="(max-width: 700px) 45vw, 16vw" loading={i < 8 ? 'eager' : 'lazy'} draggable="false" />
+          </a>
+        </li>
+      ))}
+    </ul>
+
     <div class="cartela">
+      <p data-c-disciplina>{disciplinas[primera.disciplina][lang]}</p>
       <p class="titulo" data-c-titulo>{en(lang, primera.titulo, primera.titulo_en)}</p>
-      <p data-c-pie>{pie(primera)}</p>
-      <p><span class="estado" data-c-estado data-estado={primera.estado}>{estados[primera.estado][lang]}</span></p>
+      <p><span data-c-pie>{pie(primera)}</span> · <span class="estado" data-c-estado data-estado={primera.estado}>{estados[primera.estado][lang]}</span></p>
       <button type="button" class="ver" data-ver>{t.ver}</button>
     </div>
 
-    <div class="mandos">
-      <div class="opciones" role="group" aria-label={t.vista}>
-        <button type="button" data-modo="orbita" aria-pressed="true">{t.orbita}</button>
-        <button type="button" data-modo="vinilos" aria-pressed="false">{t.vinilos}</button>
-      </div>
-      <div class="opciones">
-        <button type="button" data-pausa data-pausar={t.pausar} data-reanudar={t.reanudar}>{t.pausar}</button>
-        <button type="button" data-paso="-1">{t.anterior}</button>
-        <button type="button" data-paso="1">{t.siguiente}</button>
-      </div>
+    <div class="opciones mandos">
+      <button type="button" data-pausa data-pausar={t.pausar} data-reanudar={t.reanudar}>{t.pausar}</button>
+      <button type="button" data-paso="-1">{t.anterior}</button>
+      <button type="button" data-paso="1">{t.siguiente}</button>
     </div>
   </section>
 </Base>
 
 <script>
-  import { montarEscena } from '../escena';
-  const el = document.querySelector<HTMLElement>('[data-escena]');
-  if (el) montarEscena(el);
+  import { montarCarrusel } from '../carrusel';
+  const el = document.querySelector<HTMLElement>('[data-carrusel]');
+  if (el) montarCarrusel(el);
 </script>
 
 <style>
   /* Sin JavaScript la portada es una lista normal de obras. */
-  .escena { padding: 2rem var(--margen); }
-  ul { display: flex; flex-wrap: wrap; gap: 2rem; }
+  .carrusel { padding: 2rem var(--margen); }
+  ul { display: flex; flex-wrap: wrap; gap: 2rem; margin-top: 2rem; }
   li { width: 16rem; }
-  .cartela, .mandos { display: none; }
+  li a { display: block; aspect-ratio: 1; }
+  /* Las copias que crea el script no pasan por Astro: de ahí el :global. */
+  li :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .filtros, .cartela, .mandos { display: none; }
 
-  :global(.js) .escena {
-    position: fixed; inset: 0; overflow: clip; padding: 0;
+  :global(.js) .carrusel {
+    position: fixed; inset: 0; overflow: hidden auto; padding: var(--alto-cabecera) 0 0;
+    display: flex; flex-direction: column;
     touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
   }
-  :global(.js) .escena:global(.arrastrando) { cursor: grabbing; }
-  :global(.js) .espacio { position: absolute; inset: 0; perspective: 1400px; transform-style: preserve-3d; pointer-events: none; }
-  :global(.js) ul { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; display: block; }
-  :global(.js) li { position: absolute; left: 0; top: 0; visibility: hidden; will-change: transform; pointer-events: auto; }
-  :global(.js) li a { display: block; width: 100%; height: 100%; position: relative; box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 18px 40px -18px rgb(0 0 0 / 0.35); }
-  :global(.js) li img { width: 100%; height: 100%; }
-  /* Velo blanco: las obras lejanas se pierden en el fondo. */
-  :global(.js) li a::after { content: ''; position: absolute; inset: 0; background: #fff; opacity: var(--velo, 0); pointer-events: none; }
-  :global(.js) h1 {
-    position: absolute; left: 50%; top: 50%; white-space: nowrap; pointer-events: none;
-    font-size: clamp(3.4rem, 10vw, 11rem); letter-spacing: -0.055em; line-height: 0.9;
+  :global(.js) .carrusel:global(.arrastrando) { cursor: grabbing; }
+  :global(.js) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :global(.js) .filtros { display: flex; padding: 0.5rem var(--margen); }
+  :global(.js) ul { display: block; position: relative; flex: none; height: calc(var(--lado, 12rem) * 1.5); margin: 0; overflow-x: clip; }
+  :global(.js) .carrusel li { position: absolute; left: 50%; top: 50%; width: var(--lado, 12rem); margin: calc(var(--lado, 12rem) / -2) 0 0 calc(var(--lado, 12rem) / -2); will-change: transform; }
+
+  :global(.js) .cartela { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; padding: 0 var(--margen); text-align: center; }
+  .titulo {
+    font-family: 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+    font-size: clamp(2.6rem, min(9vw, 15vh), 10rem); line-height: 1; letter-spacing: -0.03em;
+    text-transform: uppercase; text-wrap: balance; margin: 0.2em 0;
   }
-  :global(.js) .cartela, :global(.js) .mandos { display: block; position: absolute; bottom: 1.4rem; z-index: 5; }
-  .cartela { left: var(--margen); cursor: default; line-height: 1.35; }
-  .cartela .titulo { font-size: 1.5rem; font-weight: 500; letter-spacing: -0.02em; }
   .ver { padding: 0.6rem 0; text-decoration: underline; text-underline-offset: 0.3em; }
-  .mandos { right: var(--margen); }
-  .mandos .opciones { justify-content: flex-end; }
+  :global(.js) .mandos { display: flex; justify-content: flex-end; padding: 0.6rem var(--margen) 1rem; }
   @media (max-width: 700px) {
-    :global(.js) .cartela { bottom: 6.6rem; }
-    :global(.js) .mandos { left: var(--margen); bottom: 0.6rem; }
-    .mandos .opciones { justify-content: space-between; }
-    :global(.js) h1 { white-space: normal; width: min-content; font-size: 17vw; }
+    :global(.js) .carrusel { padding-top: calc(var(--alto-cabecera) + 1.5rem); }
+    :global(.js) .mandos { justify-content: space-between; }
   }
 </style>

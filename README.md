@@ -29,7 +29,7 @@ src/
   assets/obras/      Imágenes de las obras
   components/        Secciones del sitio
   pages/             Rutas (español en la raíz, inglés en /en/)
-  escena.ts          Animación de la portada (órbita, vinilos)
+  carrusel.ts        Carrusel de la portada
 ```
 
 ## Agregar una obra

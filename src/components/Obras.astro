@@ -16,11 +16,11 @@ const usadas = (Object.keys(disciplinas) as (keyof typeof disciplinas)[]).filter
       <button type="button" data-filtro="" aria-pressed="true">{t.todas}</button>
       {usadas.map((d) => <button type="button" data-filtro={d} aria-pressed="false">{disciplinas[d][lang]}</button>)}
     </div>
-    <ul>
+    <ul class="cuadricula">
       {obras.map(({ id, data }, i) => (
-        <li data-disciplina={data.disciplina} style={'--r:' + data.imagen.width / data.imagen.height}>
+        <li data-disciplina={data.disciplina}>
           <a href={rutas.obras[lang] + id + '/'} data-obra>
-            <Image src={data.imagen} alt={en(lang, data.alt, data.alt_en)} widths={[400, 700, 1000]} sizes="(max-width: 600px) 92vw, 33vw" loading={i < 4 ? 'eager' : 'lazy'} />
+            <Image src={data.imagen} alt={en(lang, data.alt, data.alt_en)} widths={[400, 700, 1000]} sizes="(max-width: 48rem) 50vw, 25vw" loading={i < 4 ? 'eager' : 'lazy'} />
             <span class="pie">
               <span>{en(lang, data.titulo, data.titulo_en)}</span>
               {data.estado !== 'no-disponible' && <span class="estado" data-estado={data.estado}>{estados[data.estado][lang]}</span>}
@@ -49,14 +49,28 @@ const usadas = (Object.keys(disciplinas) as (keyof typeof disciplinas)[]).filter
 </script>
 
 <style>
-  .filtros { margin: 1.5rem 0 2.5rem; }
-  /* Filas justificadas: misma altura y ninguna obra recortada. */
-  ul { display: flex; flex-wrap: wrap; gap: 2.75rem 1.5rem; }
-  ul::after { content: ''; flex: 1000 0 0; }
-  li { flex: var(--r) 1 calc(var(--r) * 20rem); max-width: calc(var(--r) * 34rem); }
+  .filtros { margin: clamp(2rem, 5vw, 4rem) 0 1rem; }
   a { display: block; text-decoration: none; }
   img { width: 100%; }
-  .pie { display: flex; justify-content: space-between; gap: 1rem; padding-top: 0.6rem; }
   .pie .estado { color: var(--gris); }
-  a:hover .pie span:first-child { text-decoration: underline; text-underline-offset: 0.25em; }
+
+  /* Cuadrícula: mosaico de cuadros; la ficha aparece al pasar el cursor. */
+  .cuadricula { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+  .cuadricula a { position: relative; aspect-ratio: 1; overflow: hidden; }
+  .cuadricula img { height: 100%; object-fit: cover; }
+  .cuadricula .pie {
+    position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; gap: 0.75rem;
+    padding: 0.5rem 0.7rem; background: var(--blanco); font-size: 0.9rem; opacity: 0; transition: opacity 0.2s;
+  }
+  .cuadricula a:hover .pie, .cuadricula a:focus-visible .pie { opacity: 1; }
+  .cuadricula a:focus-visible { outline-offset: -4px; }
+  /* La marca roja de vendida se ve siempre en el mosaico. */
+  .cuadricula a:has([data-estado='vendida'])::after {
+    content: ''; position: absolute; top: 0.6rem; right: 0.6rem; width: 0.65rem; height: 0.65rem;
+    border-radius: 50%; background: var(--punto);
+  }
+
+  @media (max-width: 48rem) {
+    .cuadricula { grid-template-columns: repeat(2, 1fr); }
+  }
 </style>
