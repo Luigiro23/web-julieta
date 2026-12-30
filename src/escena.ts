@@ -1,8 +1,8 @@
-// Portada: las mismas obras se acomodan en tres formas: una órbita alrededor del
-// nombre, una caja de vinilos que se hojea y un disco que gira con las obras encima. Solo transformaciones CSS, sin librerías.
+// Portada: las mismas obras se acomodan en dos formas: una órbita alrededor del
+// nombre y una caja de vinilos que se hojea. Solo transformaciones CSS, sin librerías.
 
 type Pose = { x: number; y: number; z: number; rx: number; ry: number; rz: number; e: number; velo: number; o: number };
-const MODOS = ['orbita', 'vinilos', 'disco'] as const;
+const MODOS = ['orbita', 'vinilos'] as const;
 type Modo = (typeof MODOS)[number];
 
 const mezclar = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -20,7 +20,6 @@ function guardar(clave: string, valor: string) {
 export function montarEscena(raiz: HTMLElement) {
   const uno = <T extends HTMLElement>(s: string) => raiz.querySelector<T>(s)!;
   const nombre = uno('h1');
-  const disco = uno('[data-disco]');
   const marca = document.querySelector<HTMLElement>('.marca')!;
   const items = [...raiz.querySelectorAll<HTMLElement>('li')].map((el) => ({
     el, a: el.querySelector('a')!, r: Number(el.dataset.r), w: 0, h: 0,
@@ -55,19 +54,10 @@ export function montarEscena(raiz: HTMLElement) {
       it.el.style.height = it.h + 'px';
       it.el.style.margin = -it.h / 2 + 'px 0 0 ' + -it.w / 2 + 'px';
     }
-    const { radio } = plato();
-    disco.style.width = disco.style.height = radio * 2 + 'px';
-    disco.style.fontSize = radio * 0.052 + 'px';
   }
 
   const movil = () => ancho < 700;
   const radioZ = () => limitar(ancho * 0.5, 420, 760);
-
-  const plato = () => ({
-    radio: movil() ? ancho * 0.74 : Math.min(ancho * 0.42, alto * 0.68),
-    giro: movil() ? 44 : 55, // inclinación en grados
-    y: alto * (movil() ? -0.07 : 0.01),
-  });
 
   function orbita(d: number, i: number, t: number): Pose {
     const a = (d / N) * Math.PI * 2;
@@ -97,23 +87,6 @@ export function montarEscena(raiz: HTMLElement) {
     };
   }
 
-  function sobreDisco(d: number, i: number, h: number): Pose {
-    const { radio, giro, y } = plato();
-    const r = radio * 0.74;
-    const a = (d / N) * Math.PI * 2;
-    const t = (giro * Math.PI) / 180;
-    const sube = suaveIO(limitar(1 - Math.abs(d))); // la del frente se levanta
-    const e = mezclar(movil() ? 0.42 : 0.36, movil() ? 0.8 : 0.62, sube);
-    const sobre = 4 + (i % 3) * 2; // separación del plato, evita que dos obras se encimen en el mismo plano
-    return {
-      x: Math.sin(a) * r,
-      y: y + Math.cos(a) * r * Math.cos(t) - sobre * Math.sin(t) - sube * (h * e * 0.5 - alto * 0.05),
-      z: (Math.cos(a) - 1) * r * Math.sin(t) + sobre * Math.cos(t) + sube * 90,
-      rx: giro * (1 - sube), ry: 0, rz: ((-a * 180) / Math.PI) * (1 - sube), e,
-      velo: 0, o: 1,
-    };
-  }
-
   function cartela(i: number) {
     if (i === activa) return;
     activa = i;
@@ -133,15 +106,14 @@ export function montarEscena(raiz: HTMLElement) {
   }
 
   function pintar(t: number) {
-    const [wo, m, wd] = pesos();
+    const [wo, m] = pesos();
     items.forEach((it, i) => {
       const o = orbita(distancia(i, N / 2), i, t);
       const v = vinilos(distancia(i, 1), it.h);
       const p = {} as Pose;
-      const s = sobreDisco(distancia(i, N / 2), i, it.h);
       for (const c in o) {
         const k = c as keyof Pose;
-        p[k] = o[k] * wo + v[k] * m + s[k] * wd;
+        p[k] = o[k] * wo + v[k] * m;
       }
       // Entrada: salen de una pila en el centro, una tras otra.
       const g = suave(limitar(entrada * 1.9 - (i / N) * 0.9));
@@ -155,13 +127,6 @@ export function montarEscena(raiz: HTMLElement) {
       it.el.style.visibility = op < 0.02 ? 'hidden' : 'visible';
       it.el.style.setProperty('--velo', p.velo.toFixed(3));
     });
-    const pl = plato();
-    const fondo = pl.radio * 0.74 * Math.sin((pl.giro * Math.PI) / 180);
-    disco.style.visibility = wd < 0.01 ? 'hidden' : 'visible';
-    disco.style.opacity = limitar(wd * 1.5 - 0.5).toFixed(3);
-    disco.style.transform =
-      'translate(-50%,-50%) translate3d(0,' + pl.y.toFixed(1) + 'px,' + (-fondo).toFixed(1) + 'px) rotateX(' + pl.giro + 'deg) rotateZ(' +
-      (((pos % N) / N) * 360).toFixed(2) + 'deg) scale(' + mezclar(0.7, 1, wd).toFixed(3) + ')';
     const n = 1 - limitar((1 - wo) * 1.6);
     nombre.style.transform = 'translate(-50%,-50%) translate3d(0,' + (-alto * (movil() ? 0.1 : 0.115)).toFixed(1) + 'px,' + -radioZ() + 'px) scale(' + (1 + radioZ() / 1400).toFixed(3) + ')';
     nombre.style.opacity = n.toFixed(3);

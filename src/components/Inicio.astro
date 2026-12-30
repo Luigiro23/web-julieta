@@ -15,7 +15,6 @@ const primera = obras[0].data;
   <section class="escena" data-escena aria-label={t.obras}>
     <div class="espacio">
       <h1>{sitio.nombre}</h1>
-      <div class="disco" data-disco aria-hidden="true"><span>{sitio.nombre}</span></div>
       <ul>
         {obras.map(({ id, data }, i) => (
           <li data-r={data.imagen.width / data.imagen.height}>
@@ -47,7 +46,6 @@ const primera = obras[0].data;
       <div class="opciones" role="group" aria-label={t.vista}>
         <button type="button" data-modo="orbita" aria-pressed="true">{t.orbita}</button>
         <button type="button" data-modo="vinilos" aria-pressed="false">{t.vinilos}</button>
-        <button type="button" data-modo="disco" aria-pressed="false">{t.disco}</button>
       </div>
       <div class="opciones">
         <button type="button" data-pausa data-pausar={t.pausar} data-reanudar={t.reanudar}>{t.pausar}</button>
@@ -69,7 +67,7 @@ const primera = obras[0].data;
   .escena { padding: 2rem var(--margen); }
   ul { display: flex; flex-wrap: wrap; gap: 2rem; }
   li { width: 16rem; }
-  .cartela, .mandos, .disco { display: none; }
+  .cartela, .mandos { display: none; }
 
   :global(.js) .escena {
     position: fixed; inset: 0; overflow: clip; padding: 0;
@@ -87,16 +85,6 @@ const primera = obras[0].data;
     position: absolute; left: 50%; top: 50%; white-space: nowrap; pointer-events: none;
     font-size: clamp(3.4rem, 10vw, 11rem); letter-spacing: -0.055em; line-height: 0.9;
   }
-  /* Vinilo blanco: surcos finos y una etiqueta negra con su nombre. */
-  :global(.js) .disco {
-    display: grid; place-items: center; position: absolute; left: 50%; top: 50%; visibility: hidden;
-    border-radius: 50%; pointer-events: none; will-change: transform;
-    background:
-      radial-gradient(circle closest-side, #fff 2.2%, #000 2.5% 23%, #f4f4f4 23.3% 27%, transparent 27.3%),
-      repeating-radial-gradient(circle closest-side, #fafafa 0 0.7%, #e4e4e4 1% 1.15%, #fafafa 1.4%);
-    box-shadow: 0 0 0 1px #d9d9d9, 0 30px 80px -10px rgb(0 0 0 / 0.28);
-  }
-  .disco span { color: #fff; font-weight: 500; letter-spacing: -0.02em; transform: translateY(-190%); }
   :global(.js) .cartela, :global(.js) .mandos { display: block; position: absolute; bottom: 1.4rem; z-index: 5; }
   .cartela { left: var(--margen); cursor: default; line-height: 1.35; }
   .cartela .titulo { font-size: 1.5rem; font-weight: 500; letter-spacing: -0.02em; }

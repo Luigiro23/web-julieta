@@ -30,7 +30,7 @@ El formato de las fichas de obras y proyectos y la lista de pendientes antes de 
 - `src/layouts/Base.astro` pone cabecera, meta, `canonical`/`hreflang` y recibe `camino` con la ruta de la página en cada idioma.
 
 ### Portada (`Inicio.astro` + `escena.ts`)
-- Tres vistas de las mismas obras: `orbita`, `vinilos` y `disco`. Cada una es una función que devuelve una `Pose`; `pintar()` las mezcla según `pesos()` para que la transición sea continua.
+- Dos vistas de las mismas obras: `orbita` y `vinilos`. Cada una es una función que devuelve una `Pose`; `pintar()` las mezcla según `pesos()` para que la transición sea continua.
 - El HTML es una lista normal de obras. Los estilos de la escena van bajo `:global(.js)`, así que sin JavaScript la lista sigue funcionando.
 - `escena.ts` depende de los atributos `data-*` que pone `Inicio.astro`: cambia ambos juntos.
 - La vista, la posición y si ya se vio la entrada se guardan en `sessionStorage`.
