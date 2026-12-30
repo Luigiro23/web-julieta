@@ -1,46 +1,107 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection, getEntries } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { en, rutas, textos, type Idioma } from '../i18n';
+import BotonCompartir from './BotonCompartir.astro';
+import { proyectosOrdenados } from '../datos';
+import { disciplinas, en, rutas, textos, type Idioma } from '../i18n';
 
 const { lang } = Astro.props as { lang: Idioma };
 const t = textos[lang];
-const proyectos = await Promise.all(
-  (await getCollection('proyectos')).sort((a, b) => a.data.orden - b.data.orden)
-    .map(async (p) => ({ ...p.data, piezas: await getEntries(p.data.obras) })),
-);
+const proyectos = await proyectosOrdenados();
+// Los filtros salen de las disciplinas de las obras de cada proyecto.
+const usadas = (Object.keys(disciplinas) as (keyof typeof disciplinas)[]).filter((d) => proyectos.some((p) => p.piezas.some((o) => o.data.disciplina === d)));
 ---
 <Base lang={lang} titulo={t.proyectos} camino={rutas.proyectos}>
   <div class="pagina">
     <h1>{t.proyectos}</h1>
-    {proyectos.map((p) => (
-      <section>
-        <div class="texto">
-          <h2>{en(lang, p.titulo, p.titulo_en)}</h2>
-          <p>{p.anio}</p>
-          <p>{en(lang, p.texto, p.texto_en)}</p>
-          {p.con.length > 0 && <p>{t.con} {new Intl.ListFormat(lang).format(p.con)}</p>}
-        </div>
-        <ul>
-          {p.piezas.map(({ id, data }) => (
-            <li style={'--r:' + data.imagen.width / data.imagen.height}>
-              <a href={rutas.obras[lang] + id + '/'} data-obra>
-                <Image src={data.imagen} alt={en(lang, data.titulo, data.titulo_en)} widths={[400, 800, 1200]} sizes="(max-width: 800px) 92vw, 35vw" />
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))}
+    <div class="opciones filtros" role="group" aria-label={t.filtrar}>
+      <button type="button" data-filtro="" aria-pressed="true">{t.todas}</button>
+      {usadas.map((d) => <button type="button" data-filtro={d} aria-pressed="false">{disciplinas[d][lang]}</button>)}
+    </div>
+    <ul class="tarjetas">
+      {proyectos.map(({ id, data, piezas }, i) => {
+        const titulo = en(lang, data.titulo, data.titulo_en);
+        const enlace = rutas.proyectos[lang] + id + '/';
+        const portada = piezas[0].data;
+        return (
+          <li data-disciplinas={piezas.map((o) => o.data.disciplina).join(' ')}>
+            <a href={enlace} data-obra tabindex="-1" aria-hidden="true">
+              <Image src={portada.imagen} alt="" widths={[400, 700, 1000]} sizes="(max-width: 48rem) 92vw, 30vw" loading={i < 3 ? 'eager' : 'lazy'} />
+            </a>
+            <div class="cuerpo">
+              <h2><a href={enlace}>{titulo}</a></h2>
+              <p class="resumen">{en(lang, data.texto, data.texto_en)}</p>
+              <div class="acciones">
+                <a href={enlace} aria-label={t.leerMas + ': ' + titulo}>{t.leerMas}</a>
+                <BotonCompartir lang={lang} titulo={titulo} enlace={enlace} />
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+    <nav class="paginas" aria-label={t.paginas}>
+      <a href={rutas.inicio[lang]}>← {t.inicio}</a>
+      <p aria-live="polite"><span data-pagina>01</span> <span class="total">/<span data-total>01</span></span></p>
+      <div>
+        <button type="button" data-paso="-1">← {t.anterior}</button>
+        <button type="button" data-paso="1">{t.siguiente} →</button>
+      </div>
+    </nav>
   </div>
 </Base>
 
+<script>
+  const POR_PAGINA = 3;
+  const botones = [...document.querySelectorAll<HTMLElement>('[data-filtro]')];
+  const tarjetas = [...document.querySelectorAll<HTMLElement>('[data-disciplinas]')];
+  const pasos = [...document.querySelectorAll<HTMLButtonElement>('[data-paso]')];
+  const dos = (n: number) => String(n).padStart(2, '0');
+  let filtro = '';
+  let pagina = 0;
+
+  function mostrar() {
+    const elegidas = tarjetas.filter((t) => !filtro || t.dataset.disciplinas!.split(' ').includes(filtro));
+    const total = Math.max(1, Math.ceil(elegidas.length / POR_PAGINA));
+    pagina = Math.min(Math.max(pagina, 0), total - 1);
+    const visibles = elegidas.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA);
+    tarjetas.forEach((t) => (t.hidden = !visibles.includes(t)));
+    botones.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filtro === filtro)));
+    document.querySelector('[data-pagina]')!.textContent = dos(pagina + 1);
+    document.querySelector('[data-total]')!.textContent = dos(total);
+    pasos.forEach((p) => (p.disabled = Number(p.dataset.paso) < 0 ? pagina === 0 : pagina === total - 1));
+  }
+
+  botones.forEach((b) => b.addEventListener('click', () => { filtro = b.dataset.filtro!; pagina = 0; mostrar(); }));
+  pasos.forEach((p) => p.addEventListener('click', () => { pagina += Number(p.dataset.paso); mostrar(); }));
+  mostrar();
+</script>
+
 <style>
-  section { display: grid; grid-template-columns: minmax(14rem, 1fr) 2.6fr; gap: 2rem clamp(2rem, 5vw, 5rem); margin-top: clamp(4rem, 9vw, 8rem); }
-  .texto { display: grid; gap: 0.9rem; align-content: start; }
-  ul { display: flex; gap: 1.5rem; }
-  li { flex: var(--r) 1 0; }
-  img { width: 100%; }
-  @media (max-width: 800px) { section { grid-template-columns: 1fr; } }
+  .filtros { margin: clamp(1.2rem, 3vw, 2rem) 0 1.5rem; }
+  .tarjetas { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.5rem, 3vw, 2.5rem); }
+  li { display: flex; flex-direction: column; }
+  img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; }
+  .cuerpo { flex: 1; display: flex; flex-direction: column; gap: 0.8rem; padding: 1.3rem 1.1rem 0; }
+  h2 { font-size: 1.35rem; }
+  h2 a, .acciones a, .paginas a { text-decoration: none; }
+  h2 a:hover, .acciones a:hover, .paginas a:hover { text-decoration: underline; }
+  .resumen { color: var(--gris); font-size: 0.95rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+  .acciones { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 0.6rem; border-top: 1px solid var(--linea); font-size: 0.9rem; }
+
+  .filtros, .paginas { display: none; }
+  :global(.js) .filtros { display: flex; }
+  :global(.js) .paginas { display: grid; }
+  .paginas { grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; margin-top: clamp(2.5rem, 6vw, 4rem); }
+  .paginas p { font-size: 1.5rem; }
+  .total { font-size: 0.9rem; color: var(--gris); }
+  .paginas div { justify-self: end; display: flex; gap: 1.5rem; }
+  .paginas button { padding: 0.5rem 0; }
+  .paginas button:disabled { color: var(--gris); opacity: 0.5; cursor: default; }
+
+  @media (max-width: 48rem) {
+    .tarjetas { grid-template-columns: 1fr; }
+    .paginas { grid-template-columns: 1fr auto; }
+    .paginas div { grid-column: 1 / -1; justify-self: stretch; justify-content: space-between; }
+  }
 </style>

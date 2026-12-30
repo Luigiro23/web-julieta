@@ -3,6 +3,16 @@ titulo_en: "Present Body"
 orden: 1
 anio: 2026
 con: ["Artista invitada","Músico invitado"]
-texto: "Texto de prueba. Aquí va de qué trata el proyecto, cómo empezó y qué se mostró."
-texto_en: "Placeholder text. What the project is about, how it began and what was shown."
+texto: |-
+  Texto de prueba. Aquí va de qué trata el proyecto, cómo empezó y qué se mostró.
+
+  Segundo párrafo de prueba: el proceso de trabajo, las decisiones y lo que cambió en el camino.
+
+  Tercer párrafo de prueba: dónde se presentó y qué pasó con el público.
+texto_en: |-
+  Placeholder text. What the project is about, how it began and what was shown.
+
+  Second placeholder paragraph: the working process, the decisions and what changed along the way.
+
+  Third placeholder paragraph: where it was presented and how the audience responded.
 obras: ["cuerpo-presente","ensayo"]

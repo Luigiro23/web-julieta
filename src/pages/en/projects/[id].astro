@@ -1,0 +1,14 @@
+---
+import Proyecto from '../../../components/Proyecto.astro';
+import { proyectosOrdenados } from '../../../datos';
+
+export async function getStaticPaths() {
+  const proyectos = await proyectosOrdenados();
+  return proyectos.map((proyecto, i) => ({
+    params: { id: proyecto.id },
+    props: { proyecto, previo: proyectos.at(i - 1)!, proximo: proyectos[(i + 1) % proyectos.length] },
+  }));
+}
+const { proyecto, previo, proximo } = Astro.props;
+---
+<Proyecto lang="en" proyecto={proyecto} previo={previo} proximo={proximo} />

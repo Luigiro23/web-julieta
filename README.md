@@ -66,10 +66,15 @@ titulo_en: "My project"       # opcional
 orden: 4
 anio: 2026
 con: []                       # nombres de colaboradores
-texto: "..."
+texto: |-                     # una línea en blanco separa párrafos
+  Primer párrafo.
+
+  Segundo párrafo.
 texto_en: "..."               # opcional
 obras: ["marea", "nido"]      # nombres de fichas de obras, al menos una
 ```
+
+La imagen de la primera obra de la lista es la portada del proyecto. Los filtros de la página de proyectos salen de las disciplinas de sus obras.
 
 ## Antes de publicar
 

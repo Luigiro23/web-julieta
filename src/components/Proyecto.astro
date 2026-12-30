@@ -1,0 +1,67 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import BotonCompartir from './BotonCompartir.astro';
+import type { ProyectoConPiezas } from '../datos';
+import { disciplinas, en, rutas, textos, type Idioma } from '../i18n';
+
+interface Props { lang: Idioma; proyecto: ProyectoConPiezas; previo: ProyectoConPiezas; proximo: ProyectoConPiezas }
+const { lang, proyecto, previo, proximo } = Astro.props;
+const t = textos[lang];
+const d = proyecto.data;
+const titulo = en(lang, d.titulo, d.titulo_en);
+const camino = { es: rutas.proyectos.es + proyecto.id + '/', en: rutas.proyectos.en + proyecto.id + '/' };
+// Una línea en blanco en la ficha separa párrafos.
+const parrafos = en(lang, d.texto, d.texto_en).split(/\n\s*\n/);
+const portada = proyecto.piezas[0].data;
+const filas = [
+  [t.anio, d.anio],
+  [t.disciplina, [...new Set(proyecto.piezas.map((o) => disciplinas[o.data.disciplina][lang]))].join(', ')],
+  [t.con, new Intl.ListFormat(lang).format(d.con)],
+].filter(([, v]) => v);
+---
+<Base lang={lang} titulo={titulo} descripcion={parrafos[0]} camino={camino}>
+  <article class="pagina">
+    <header>
+      <a class="volver" href={rutas.proyectos[lang]}>← {t.proyectos}</a>
+      <h1>{titulo}</h1>
+      <dl>{filas.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    </header>
+    <Image class="portada" src={portada.imagen} alt={en(lang, portada.alt, portada.alt_en)} widths={[600, 1000, 1500]} sizes="(max-width: 64rem) 92vw, 60rem" loading="eager" fetchpriority="high" />
+    <div class="texto">{parrafos.map((p) => <p>{p}</p>)}</div>
+    <ul class="galeria">
+      {proyecto.piezas.map(({ id, data }) => (
+        <li>
+          <a href={rutas.obras[lang] + id + '/'} data-obra>
+            <Image src={data.imagen} alt={en(lang, data.alt, data.alt_en)} widths={[400, 800, 1200]} sizes="(max-width: 48rem) 92vw, 30rem" />
+            <span>{en(lang, data.titulo, data.titulo_en)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <BotonCompartir lang={lang} titulo={titulo} enlace={camino[lang]} />
+    <nav aria-label={t.proyectos}>
+      <a href={rutas.proyectos[lang] + previo.id + '/'} rel="prev">← {t.anterior}</a>
+      <a href={rutas.proyectos[lang] + proximo.id + '/'} rel="next">{t.siguiente} →</a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  article { display: grid; grid-template-columns: minmax(0, 60rem); justify-content: center; gap: clamp(2rem, 5vw, 3.5rem); }
+  header, .texto { width: 100%; max-width: 42rem; justify-self: center; display: grid; gap: 1.4rem; }
+  .volver { justify-self: start; text-decoration: none; }
+  .volver:hover, nav a:hover { text-decoration: underline; }
+  dl { border-top: 1px solid var(--linea); }
+  dl div { display: grid; grid-template-columns: 7rem 1fr; padding: 0.55rem 0; border-bottom: 1px solid var(--linea); }
+  dt { color: var(--gris); }
+  .portada { justify-self: center; width: auto; max-height: 80svh; view-transition-name: obra; }
+  .texto { font-size: 1.125rem; line-height: 1.7; }
+  .galeria { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem 1.5rem; align-items: end; }
+  .galeria a { display: grid; gap: 0.5rem; text-decoration: none; }
+  .galeria img { width: 100%; }
+  article > :global(.compartir) { justify-self: center; }
+  nav { display: flex; justify-content: space-between; gap: 1.5rem; border-top: 1px solid var(--linea); }
+  nav a { padding: 0.9rem 0; text-decoration: none; }
+  @media (max-width: 48rem) { .galeria { grid-template-columns: 1fr; } }
+</style>

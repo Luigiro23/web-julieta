@@ -1,0 +1,31 @@
+---
+import { textos, type Idioma } from '../i18n';
+
+interface Props { lang: Idioma; titulo: string; enlace: string }
+const { lang, titulo, enlace } = Astro.props;
+const t = textos[lang];
+---
+<button type="button" class="compartir" data-compartir={enlace} data-titulo={titulo} data-copiado={t.enlaceCopiado} aria-label={t.compartir + ': ' + titulo} title={t.compartir}>
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.2 1l-7-4a3 3 0 0 0 0-2l7-4A3 3 0 1 0 15 5v1L8 10a3 3 0 1 0 0 4l7 4v1a3 3 0 1 0 3-3z" /></svg>
+  <span role="status"></span>
+</button>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-compartir]').forEach((b) => b.addEventListener('click', async () => {
+    const url = new URL(b.dataset.compartir!, location.href).href;
+    try {
+      if (navigator.share) return await navigator.share({ title: b.dataset.titulo, url });
+      await navigator.clipboard.writeText(url);
+      const aviso = b.querySelector('[role="status"]')!;
+      aviso.textContent = b.dataset.copiado!;
+      setTimeout(() => (aviso.textContent = ''), 2000);
+    } catch {
+      // Se canceló el menú de compartir o no hay permiso para copiar.
+    }
+  }));
+</script>
+
+<style>
+  .compartir { display: none; align-items: center; gap: 0.5rem; padding: 0.6rem 0; }
+  :global(.js) .compartir { display: inline-flex; }
+</style>
